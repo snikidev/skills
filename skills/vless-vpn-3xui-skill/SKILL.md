@@ -124,7 +124,7 @@ sudo XUI_NONINTERACTIVE=1 bash /tmp/3x-ui-install-v3.11.0.sh v3.11.0
 
 Default pin: **v3.11.0** (Xray-core v26.10.21). Override with `XUI_VERSION` only after reading that tag's notes. Credentials are written to `/etc/x-ui/install-result.env` (mode 600) on the VM. Do not copy that file into the repo.
 
-Optional host hardening in the installer: BBR on by default (`ENABLE_BBR=1`), UFW off by default (`ENABLE_UFW=1` to allow 22/443 and leave the panel closed).
+Optional host hardening in the installer: BBR on by default (`ENABLE_BBR=1`, loads `tcp_bbr` module + persists via `/etc/modules-load.d/`), UFW off by default (`ENABLE_UFW=1` to allow 22/443 and leave the panel closed), and an optional swapfile (`SWAP_SIZE_MB=2048`, recommended on 1 GiB VMs such as `Standard_B1s` to prevent `apt`/`unattended-upgrades` OOM kills).
 
 ### 3. Open a panel tunnel
 

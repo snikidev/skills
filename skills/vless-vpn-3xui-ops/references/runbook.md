@@ -67,12 +67,14 @@ Change `EXPECT_RULES` if yours shouldn't.
 - Whole panel: `ops.py backup verify FILE` → `ops.py backup restore FILE`.
 - Whole VM: restore from the cloud snapshot ([cloud.md](cloud.md)).
 
-## The IP is blocked
+## The IP is blocked or TSPU-throttled (6–16 KB stalls)
 
-1. `ops.py cloud preflight`.
-2. GCP: make sure the current IP is reserved, or accept losing it.
-3. `ops.py cloud rotate-ip` → go → execute.
-4. Update `PUBLIC_HOST` (and `VPS_SSH` if it's an IP) → `ops.py status` → re-send every user's link.
+1. Before assuming the VM is underpowered (resizing won't help), verify CPU/RAM/credits and inspect `ss -tin '( sport = :443 )'` (via `nsenter -t <container-pid> -n` if 3x-ui runs in Docker). If one long-lived stream moves tens of MB while most new connections die in `CLOSING`/`LAST-ACK` at ~6–16 KB `bytes_acked` with heavy retransmissions of small (~630 B) packets, the path is being DPI-throttled.
+2. Optional check: if you want to distinguish a port-443/SNI block from an IP-level block, test a second port + SNI (see below) or compare against a second VM/region. If the new port/SNI shows the exact same 6–16 KB stall, the IP itself is flagged.
+3. `ops.py cloud preflight`.
+4. GCP: make sure the current IP is reserved, or accept losing it.
+5. `ops.py cloud rotate-ip` → go → execute. (On Azure, this passes `--location` and matching `--zone` for zonal VMs, swaps the NIC live with no VM reboot, and keeps the old IP resource for rollback.)
+6. Update `PUBLIC_HOST` (and `VPS_SSH` if it's an IP) → `ops.py status` → update/re-send every user's link. Once confirmed fast, delete the old unattached Azure static IP (`az network public-ip delete`) to stop paying for it.
 
 ## Port 443 is throttled
 

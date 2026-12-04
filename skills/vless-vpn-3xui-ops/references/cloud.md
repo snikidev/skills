@@ -94,18 +94,26 @@ keeps the copies identical.
   `gcloud compute addresses create vless-3xui-ip --addresses <IP> --region <region>`.
   `restart` uses `instances reset` (hard reset, keeps the ephemeral IP).
 - **Azure Standard static IP.** Kept across restart and resize. `rotate-ip`
-  creates a new Standard static IP and swaps it on the NIC; the old IP resource
-  is left in place (billed) for rollback until you delete it.
+  creates a new Standard static IP (passing `--location` and matching `--zone`
+  when the VM is zonal, e.g. Availability Zone 3, so attach doesn't fail on a
+  zone mismatch) and swaps it on the NIC live without rebooting the VM; the old
+  IP resource is left in place (billed ~$3.60/mo) for instant rollback until you
+  delete it.
+- **Azure VM Guest Agent fallback when SSH (port 22) is closed.** If NSG closes
+  port 22, `az vm run-command invoke` can run read-only diagnostics (`ss -tin`,
+  `docker logs`, redacted `config.json`) via the guest agent. Note that Azure
+  truncates `run-command` stdout to the **last 4 KB**, so keep diagnostic output
+  concise or filter it on the VM.
 - **Snapshots cost money** until deleted. The card shows the delete command.
 - **Firewall guard.** `firewall-close` refuses a rule that allows 22 (SSH) or
   443 (VLESS) unless `--allow-lockout`. Never open the panel port: use the tunnel.
 
 ## What's not verified
 
-No real Azure subscription or GCP project was used. The command lines were
-written from the CLIs' documented syntax and tested only against fake `az` /
-`gcloud` binaries (`tests/fake_cloud.py`) that check the arguments we send, not
-the clouds' behaviour. In particular unverified: `az snapshot create
---incremental true` on the VM's disk SKU; `az network nic ip-config update
---public-ip-address` on a running VM; GCP `delete-access-config` /
-`add-access-config` downtime; the role lists above.
+Most cloud commands were written from the CLIs' documented syntax and tested
+against fake `az` / `gcloud` binaries (`tests/fake_cloud.py`). Live-verified on
+Azure: `az network nic ip-config update --public-ip-address` on a running zonal
+VM (Standard static IP, matching `--zone`, zero VM reboot, active connections
+drop once, old IP kept for rollback) and `az network nsg rule create`. Still
+unverified live: `az snapshot create --incremental true` on the VM's disk SKU;
+GCP `delete-access-config` / `add-access-config` downtime; the role lists above.

@@ -95,9 +95,21 @@ def test_azure_resize_and_rotate_ip(panel):
     run("cloud", "resize", "Standard_B1ms", "--execute", "--plan", plan_of(out))
     assert json.loads((tmp / "cloud.json").read_text())["size"] == "Standard_B1ms"
     _, out = run("cloud", "rotate-ip")
-    assert "NOT deleted" in out
+    assert "NOT deleted" in out and "--location uksouth" in out and "--zone" not in out
     _, out = run("cloud", "rotate-ip", "--execute", "--plan", plan_of(out))
     assert "new public IP 51.0.0.2" in out and "PUBLIC_HOST" in out
+
+
+def test_azure_rotate_ip_preserves_availability_zone(panel, monkeypatch):
+    state, env, tmp = panel
+    use(env, AZ)
+    monkeypatch.setenv("FAKE_AZURE_ZONE", "3")
+    _, out = run("cloud", "rotate-ip")
+    assert "--location uksouth" in out and "--zone 3" in out
+    _, out = run("cloud", "rotate-ip", "--execute", "--plan", plan_of(out))
+    assert "new public IP 51.0.0.2" in out
+    create_calls = [c for c in cloud_log(tmp) if c[:4] == ["az", "network", "public-ip", "create"]]
+    assert create_calls and "--zone" in create_calls[-1] and "3" in create_calls[-1]
 
 
 def test_gcp_ephemeral_ip_guards(panel):

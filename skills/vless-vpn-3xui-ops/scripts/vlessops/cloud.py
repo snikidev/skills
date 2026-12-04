@@ -274,8 +274,14 @@ def rotate_ip_plan(cfg: Config, new_name: str) -> dict:
         nic = az_nic(v["networkProfile"]["networkInterfaces"][0]["id"])
         ipc = nic["ipConfigurations"][0]
         old_pip = (ipc.get("publicIPAddress") or {}).get("id", "").rsplit("/", 1)[-1]
-        cmds = [["az", "network", "public-ip", "create", "--resource-group", rg(cfg), "--name", new_name,
-                 "--sku", "Standard", "--allocation-method", "Static", "--version", "IPv4", "-o", "none"],
+        create_cmd = ["az", "network", "public-ip", "create", "--resource-group", rg(cfg), "--name", new_name]
+        if v.get("location"):
+            create_cmd += ["--location", v["location"]]
+        zones = v.get("zones") or []
+        if zones:
+            create_cmd += ["--zone", str(zones[0])]
+        create_cmd += ["--sku", "Standard", "--allocation-method", "Static", "--version", "IPv4", "-o", "none"]
+        cmds = [create_cmd,
                 ["az", "network", "nic", "ip-config", "update", "--resource-group", rg(cfg), "--nic-name", nic["name"],
                  "--name", ipc["name"], "--public-ip-address", new_name, "-o", "none"]]
         rb = (f"old public IP resource {old_pip or '(none)'} is NOT deleted: re-attach it with az network nic ip-config "
