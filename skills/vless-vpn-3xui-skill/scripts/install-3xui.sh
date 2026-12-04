@@ -32,6 +32,7 @@ INSTALL_URL="https://raw.githubusercontent.com/MHSanaei/3x-ui/${XUI_VERSION}/ins
 INSTALLER="/tmp/3x-ui-install-${XUI_VERSION}.sh"
 ENABLE_UFW="${ENABLE_UFW:-0}"
 ENABLE_BBR="${ENABLE_BBR:-1}"
+SWAP_SIZE_MB="${SWAP_SIZE_MB:-0}"
 
 export DEBIAN_FRONTEND=noninteractive
 require_cmd curl bash
@@ -45,8 +46,30 @@ else
   log "apt-get not found; install curl, openssl, jq, python3, and qrencode yourself"
 fi
 
+if [[ "$SWAP_SIZE_MB" =~ ^[1-9][0-9]*$ ]]; then
+  if swapon --show --noheadings | grep -q . || [[ -f /swapfile ]]; then
+    log "Swap already configured; skipping swapfile creation"
+  else
+    log "Creating ${SWAP_SIZE_MB} MiB swapfile at /swapfile"
+    if command -v fallocate >/dev/null 2>&1; then
+      fallocate -l "${SWAP_SIZE_MB}M" /swapfile || dd if=/dev/zero of=/swapfile bs=1M count="$SWAP_SIZE_MB" status=none
+    else
+      dd if=/dev/zero of=/swapfile bs=1M count="$SWAP_SIZE_MB" status=none
+    fi
+    chmod 600 /swapfile
+    mkswap /swapfile >/dev/null
+    swapon /swapfile
+    if ! grep -q '^/swapfile ' /etc/fstab; then
+      printf '/swapfile none swap sw 0 0\n' >>/etc/fstab
+    fi
+  fi
+fi
+
 if [[ "$ENABLE_BBR" == "1" ]]; then
   log "Enabling BBR congestion control"
+  # On Ubuntu/Azure kernels tcp_bbr is often a loadable module, not built-in.
+  modprobe tcp_bbr || true
+  printf 'tcp_bbr\n' >/etc/modules-load.d/99-vpn-bbr.conf
   cat >/etc/sysctl.d/99-vpn-bbr.conf <<'SYSCTL'
 net.core.default_qdisc = fq
 net.ipv4.tcp_congestion_control = bbr

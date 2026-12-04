@@ -45,6 +45,7 @@ ssh -t "$TARGET" "sudo env XUI_VERSION='${XUI_VERSION:-v3.11.0}' \
   XUI_SSL_MODE='${XUI_SSL_MODE:-none}' \
   ENABLE_UFW='${ENABLE_UFW:-0}' \
   ENABLE_BBR='${ENABLE_BBR:-1}' \
+  SWAP_SIZE_MB='${SWAP_SIZE_MB:-0}' \
   bash '${REMOTE_DIR}/scripts/install-3xui.sh'"
 
 log "Install finished. Open a panel tunnel:"

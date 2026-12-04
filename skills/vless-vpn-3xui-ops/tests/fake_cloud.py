@@ -60,9 +60,13 @@ if tool == "az":
     if argv[:3] == ["role", "assignment", "list"]:
         out(os.environ.get("FAKE_ROLE", "Contributor"))
     if argv[:2] == ["vm", "show"]:
-        out({"hardwareProfile": {"vmSize": st["size"]},
-             "storageProfile": {"osDisk": {"managedDisk": {"id": "/subscriptions/x/resourceGroups/vless-3xui-rg/providers/Microsoft.Compute/disks/vless-3xui_OsDisk_1"}}},
-             "networkProfile": {"networkInterfaces": [{"id": "/subscriptions/x/nic/vless-3xuiVMNic"}]}})
+        vm_doc = {"location": "uksouth",
+                  "hardwareProfile": {"vmSize": st["size"]},
+                  "storageProfile": {"osDisk": {"managedDisk": {"id": "/subscriptions/x/resourceGroups/vless-3xui-rg/providers/Microsoft.Compute/disks/vless-3xui_OsDisk_1"}}},
+                  "networkProfile": {"networkInterfaces": [{"id": "/subscriptions/x/nic/vless-3xuiVMNic"}]}}
+        if os.environ.get("FAKE_AZURE_ZONE"):
+            vm_doc["zones"] = [os.environ["FAKE_AZURE_ZONE"]]
+        out(vm_doc)
     if argv[:3] == ["network", "nic", "show"]:
         out({"name": "vless-3xuiVMNic", "networkSecurityGroup": {"id": "/x/networkSecurityGroups/vless-3xui-nsg"},
              "ipConfigurations": [{"name": "ipconfigvless-3xui", "publicIPAddress": {"id": f"/x/publicIPAddresses/{st['pip']}"}}]})
