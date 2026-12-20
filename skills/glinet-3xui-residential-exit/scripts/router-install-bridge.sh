@@ -220,19 +220,14 @@ run_ssh 'mkdir -p /etc/xray-bridge && chmod 700 /etc/xray-bridge && umask 077 &&
     {
       "protocol": "vless",
       "settings": {
-        "vnext": [
-          {
-            "address": "${VPS_PUBLIC_HOST}",
-            "port": ${BRIDGE_PORT},
-            "users": [
-              {
-                "id": "${BRIDGE_UUID}",
-                "flow": "xtls-rprx-vision",
-                "encryption": "none"
-              }
-            ]
-          }
-        ]
+        "address": "${VPS_PUBLIC_HOST}",
+        "port": ${BRIDGE_PORT},
+        "id": "${BRIDGE_UUID}",
+        "flow": "xtls-rprx-vision",
+        "encryption": "none",
+        "reverse": {
+          "tag": "from-vps"
+        }
       },
       "streamSettings": {
         "network": "tcp",
@@ -243,9 +238,6 @@ run_ssh 'mkdir -p /etc/xray-bridge && chmod 700 /etc/xray-bridge && umask 077 &&
           "publicKey": "${REALITY_PUBLIC_KEY}",
           "shortId": "${BRIDGE_SHORT_ID}"
         }
-      },
-      "reverse": {
-        "tag": "from-vps"
       }
     },
     {

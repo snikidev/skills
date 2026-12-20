@@ -45,14 +45,19 @@ third-party proxy (while preserving 3x-ui's `api -> api`, `geoip:private`, and
 - MHSanaei/3x-ui v3.11.0 API endpoints (vendored from `vless-vpn-3xui-skill/scripts/xui_api.py`)
 - GL.iNet GL-MT5000 (Brume 3) hardware specs & Firmware 4.9 release notes
 
-## Not Yet Verified (Be Explicit With the User)
+## Verification Status
 
-- `vps-configure-reverse.py` has been verified against an embedded mock 3x-ui
-  HTTP server (`scripts/test_vps_configure.py`), **not** yet against a live
-  3x-ui v3.11.0 instance.
-- `router-preflight.sh`, `router-install-bridge.sh`, and `verify-exit.sh` have
-  been syntax-checked (`sh -n`) and written for BusyBox `ash` / OpenWrt
-  `procd`, **not** yet executed end-to-end against a live GL-MT5000.
-- Verify on your live 3x-ui v3.11.0 panel that custom template inbounds in
-  `xraySetting.inbounds` are preserved on Xray restart alongside panel-managed
-  DB inbounds.
+- **Live-tested end-to-end (`--mode vless-egress`):** Verified on a real
+  **GL.iNet GL-MT5000 (Brume 3, Firmware 4.9.2, Xray 26.2.6 ARM64)** dialing a
+  **3x-ui v2.9.4 (Xray 26.4.25)** Docker instance on Azure (`vless-bridge-in`
+  on port `8444`, `home-exit` reverse outbound). Confirmed `ESTABLISHED` bridge
+  socket on the router, `tcp:v1.rvs.cool:0` / `udp:reverse:0` registration in
+  3x-ui logs, custom `xraySetting.inbounds` preservation across Xray restarts,
+  and home residential IP egress from a remote VLESS client.
+- **Mock-tested only:** `--mode proxy` (SOCKS5/HTTP inbounds), `--mode both`,
+  `rollback`, and `3x-ui v3.11.0` Bearer token auth are verified via
+  `scripts/test_vps_configure.py` against a local mock panel, not yet on a
+  live `v3.11.0` server.
+- **Recommended panel version for new VPS builds:** **3x-ui v3.x (`v3.11.0+`,
+  systemd)** via `vless-vpn-3xui-skill` — gives scoped API Bearer tokens,
+  Xray v26.x out of the box, and avoids Docker port-mapping friction.

@@ -108,12 +108,14 @@ Remaining after this:
 | Need | For | Notes |
 |---|---|---|
 | `python3` ≥ 3.9 (stdlib only) | `scripts/vps-configure-reverse.py` | No pip installs |
-| `ssh` with key (`BatchMode=yes`) | router + VPS tunnel & verify | Load key in `ssh-agent` or `~/.ssh/config` |
+| `ssh` with key (`BatchMode=yes`) | router + VPS tunnel & verify | GL.iNet uses `/etc/dropbear/authorized_keys` |
 | `curl` | `scripts/verify-exit.sh` | Credentials passed via `curl -K -` stdin |
-| 3x-ui **v3.11.0** (Xray ≥ **v25.3.6**) | VLESS Simplified Reverse Proxy | Older Xray-core does not support client-level `reverse` |
+| **3x-ui v3.0.2+** (recommended: **v3.11.0** systemd) | Scoped API tokens + Xray ≥ v25.3.6 | `v2.9.4` Docker also works via session login + `/panel/xray/` fallback if Xray ≥ v25.3.6, but new VPS builds should use **3x-ui v3+** |
 | GL.iNet **GL-MT5000 (Brume 3)** | ARM64 (`aarch64`) OpenWrt router | Runs alongside stock Firmware 4.9 |
 
-Ask the user to prepare their local env file once (never commit it):
+**Recommendation for new VPS deployments:** Use **3x-ui v3.x (`v3.11.0+`, systemd via [vless-vpn-3xui-skill](../vless-vpn-3xui-skill/))** rather than legacy Docker `v2.9.x`. Version 3+ gives you scoped **API Bearer tokens** (*Panel Settings → Security → API Token*), ships **Xray-core v26.x** out of the box, and avoids Docker port-mapping friction and legacy `docker-compose 1.29.2` recreate bugs.
+
+Ask the user to prepare their local env file once (never commit it; single-quote any password containing `$`):
 
 ```sh
 mkdir -p ~/.config/glinet-exit && chmod 700 ~/.config/glinet-exit
@@ -233,13 +235,15 @@ Verifies:
 
 ## References & Honesty
 
-- Architecture, 3x-ui API details, and **what is not yet live-tested**:
+- Architecture, 3x-ui API details, and verification notes:
   [references/architecture.md](references/architecture.md)
 - GL-MT5000 (Brume 3) specifics & firmware-upgrade notes:
   [references/router-gl-mt5000.md](references/router-gl-mt5000.md)
 - Troubleshooting: [references/troubleshooting.md](references/troubleshooting.md)
 
-**Be honest with the user:** `vps-configure-reverse.py` has been tested against
-a local mock 3x-ui HTTP server (`scripts/test_vps_configure.py`), not yet
-against a live 3x-ui v3.11.0 VPS + live GL-MT5000. Say so upfront and follow
-the dry-run cards carefully on the first live run.
+**Verification status:** End-to-end live-tested in `--mode vless-egress` on a
+**GL.iNet GL-MT5000 (Brume 3, Firmware 4.9.2, Xray 26.2.6 ARM64)** + **3x-ui
+v2.9.4 (Xray 26.4.25)** on Azure, and mock-panel tested for `--mode proxy`,
+`--mode both`, and `rollback` (`scripts/test_vps_configure.py`). `--mode proxy`
+and `3x-ui v3.11.0` Bearer token execution have been mock-tested only — still
+follow every dry-run card carefully.
