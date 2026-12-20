@@ -24,7 +24,7 @@ https://www.sniki.dev/posts/vless-vpn-gcp-setup/ — keep those Reality and clie
 
 Egress chaining is **optional** — if skipped, destination sites see the VM's public IP.
 
-If you want a residential/ISP IP instead of the cloud datacentre IP, **prefer self-hosting your own home residential exit** using a home router (e.g. a GL.iNet GL-MT5000 / Brume 3 behind home NAT/CGNAT) via the companion skill [glinet-3xui-residential-exit](../glinet-3xui-residential-exit/) (`--mode vless-egress` or `--mode both`). That avoids paying for a third-party proxy provider altogether.
+If you want a residential/ISP IP instead of the cloud datacentre IP, **prefer self-hosting your own home residential exit** using a home router (e.g. a GL.iNet GL-MT5000 / Brume 3 behind home NAT/CGNAT) via the companion skill [glinet-3xui-residential-exit](../glinet-3xui-residential-exit/) (`--mode vless-egress` or `--mode both`). That avoids paying for a third-party proxy provider altogether. **Always deploy 3x-ui v3+ (`v3.11.0`, systemd, the default in this skill)** for new VPS builds so you get scoped API Bearer tokens, Xray-core v26.x out of the box (required for VLESS Simplified Reverse Proxy), and no Docker port-mapping friction.
 
 If you do not have a home router to use as an exit and instead want a commercial static ISP SOCKS5 proxy, you must **not** purchase the proxy, enter payment details, or write credentials into git — stop and run the **human step** in [references/human-proxy-step.md](references/human-proxy-step.md):
 

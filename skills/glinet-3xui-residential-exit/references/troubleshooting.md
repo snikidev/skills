@@ -30,3 +30,34 @@
 - Always use `socks5h://` (remote DNS) instead of `socks5://` in `curl` and
   proxy clients so DNS lookups travel through the tunnel and resolve on the
   GL-MT5000's home ISP.
+
+## 6. `app/dispatcher: non existing outTag: home-exit` in 3x-ui Logs
+- This means the GL-MT5000 bridge is **not** connected yet (Xray registers
+  `home-exit` dynamically when the bridge connects with the reverse UUID).
+- On the GL-MT5000, run `netstat -tn | grep <VPS_IP>` — you must see an
+  `ESTABLISHED` connection to `<VPS_IP>:<BRIDGE_PORT>`.
+- In `3xui_app` logs, a live bridge prints:
+  `received request for tcp:v1.rvs.cool:0` and `dispatching request to udp:reverse:0`.
+- Double-check `/etc/xray-bridge/config.json`: `"reverse": {"tag": "from-vps"}`
+  **must be inside `outbounds[0].settings`** (alongside `address`, `port`, `id`,
+  `flow`, `encryption`), not at the top level of the outbound object.
+
+## 7. Legacy Docker 3x-ui (`v2.9.4`) Gotchas
+- **Port mapping:** Any new `BRIDGE_PORT` (e.g. `8444`) must be added to both
+  your cloud firewall **and** `docker-compose.yml` (`ports:`).
+- **`docker-compose 1.29.2` `KeyError: 'ContainerConfig'`:** Legacy compose
+  crashes when recreating an existing container in-place on modern Docker
+  Engine. Remove the stopped container first (`sudo docker rm <old_name>` —
+  host bind mounts are untouched) and then run `sudo docker-compose up -d`.
+- **HTTPS drops to HTTP after container restart:** If logs show
+  `open /public.key: no such file or directory`, point 3x-ui permanently at the
+  mounted `/root/cert/` files:
+  `sudo docker exec 3xui_app /app/x-ui cert -webCert /root/cert/public.key -webCertKey /root/cert/private.key && sudo docker restart 3xui_app`.
+- **Self-signed panel cert:** Set `PANEL_INSECURE_TLS=1` in `~/.config/glinet-exit/.env`.
+- **Password with `$` in `.env`:** Single-quote it (`XUI_PASSWORD='...'`) so
+  POSIX `sh` (`set -u`) does not treat `$foo` as an unbound variable.
+
+## 8. GL.iNet SSH Key Setup (Dropbear)
+- GL.iNet/OpenWrt runs Dropbear SSH, which reads `/etc/dropbear/authorized_keys`
+  (not `~/.ssh/authorized_keys`). Authorize your public key once with:
+  `cat ~/.ssh/id_glmt5000.pub | ssh root@192.168.8.1 'cat >> /etc/dropbear/authorized_keys && chmod 600 /etc/dropbear/authorized_keys'`.

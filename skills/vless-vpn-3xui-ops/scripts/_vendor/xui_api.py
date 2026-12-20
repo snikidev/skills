@@ -71,12 +71,12 @@ class XUIClient:
         self.timeout = timeout
         self.cookie_jar = CookieJar()
         self._csrf: Optional[str] = None
-        self._opener = urllib.request.build_opener(
-            urllib.request.HTTPCookieProcessor(self.cookie_jar)
-        )
+        self._xray_prefix: Optional[str] = None
+        handlers: list[Any] = [urllib.request.HTTPCookieProcessor(self.cookie_jar)]
         if insecure_tls:
             ctx = ssl._create_unverified_context()
-            self._opener.add_handler(urllib.request.HTTPSHandler(context=ctx))
+            handlers.append(urllib.request.HTTPSHandler(context=ctx))
+        self._opener = urllib.request.build_opener(*handlers)
 
     @classmethod
     def from_env(cls) -> "XUIClient":
@@ -212,11 +212,32 @@ class XUIClient:
             raise XUIError(f"unexpected allLinks shape: {type(obj)}")
         return [str(item) for item in obj]
 
+    def _request_with_fallback(
+        self,
+        method: str,
+        paths: list[str],
+        *,
+        json_body: Any = None,
+        form: Optional[dict[str, str]] = None,
+    ) -> tuple[str, dict[str, Any]]:
+        last_exc: Optional[XUIError] = None
+        for path in paths:
+            try:
+                return path, self.request(method, path, json_body=json_body, form=form)
+            except XUIError as exc:
+                if "HTTP 404" in str(exc):
+                    last_exc = exc
+                    continue
+                raise
+        assert last_exc is not None
+        raise last_exc
+
     def get_x25519(self) -> dict[str, str]:
-        data = self.require_success(
-            self.request("GET", "/panel/api/server/getNewX25519Cert"),
-            "getNewX25519Cert",
+        _, raw = self._request_with_fallback(
+            "GET",
+            ["/panel/api/server/getNewX25519Cert", "/server/getNewX25519Cert"],
         )
+        data = self.require_success(raw, "getNewX25519Cert")
         obj = data.get("obj") or {}
         private_key = obj.get("privateKey") or obj.get("private_key")
         public_key = obj.get("publicKey") or obj.get("public_key") or obj.get(
@@ -227,11 +248,15 @@ class XUIClient:
         return {"privateKey": str(private_key), "publicKey": str(public_key)}
 
     def get_xray_template(self) -> dict[str, Any]:
-        # Official docs: POST /panel/api/xray/ returns obj.xraySetting as a
-        # JSON *string* of the raw Xray config template.
-        data = self.require_success(
-            self.request("POST", "/panel/api/xray/"), "get xray template"
+        # v3.x: POST /panel/api/xray/ ; v2.9.x: POST /panel/xray/
+        prefixes = (
+            [self._xray_prefix]
+            if self._xray_prefix
+            else ["/panel/api/xray", "/panel/xray"]
         )
+        used, raw = self._request_with_fallback("POST", [f"{p}/" for p in prefixes])
+        self._xray_prefix = used.rstrip("/")
+        data = self.require_success(raw, "get xray template")
         obj = data.get("obj") or {}
         # v3.11.0 getXraySetting returns obj as a JSON *string* of
         # {"xraySetting": <template object>, "inboundTags": ..., ...}.
@@ -269,21 +294,33 @@ class XUIClient:
         form = {"xraySetting": json.dumps(template, ensure_ascii=False)}
         if outbound_test_url:
             form["outboundTestUrl"] = outbound_test_url
-        return self.require_success(
-            self.request("POST", "/panel/api/xray/update", form=form),
-            "update xray template",
+        prefixes = (
+            [self._xray_prefix]
+            if self._xray_prefix
+            else ["/panel/api/xray", "/panel/xray"]
         )
+        _, raw = self._request_with_fallback(
+            "POST", [f"{p}/update" for p in prefixes], form=form
+        )
+        return self.require_success(raw, "update xray template")
 
     def restart_xray(self) -> dict[str, Any]:
-        return self.require_success(
-            self.request("POST", "/panel/api/server/restartXrayService"),
-            "restart Xray",
+        _, raw = self._request_with_fallback(
+            "POST",
+            ["/panel/api/server/restartXrayService", "/server/restartXrayService"],
         )
+        return self.require_success(raw, "restart Xray")
 
     def xray_result(self) -> Any:
-        data = self.require_success(
-            self.request("GET", "/panel/api/xray/getXrayResult"), "getXrayResult"
+        prefixes = (
+            [self._xray_prefix]
+            if self._xray_prefix
+            else ["/panel/api/xray", "/panel/xray"]
         )
+        _, raw = self._request_with_fallback(
+            "GET", [f"{p}/getXrayResult" for p in prefixes]
+        )
+        data = self.require_success(raw, "getXrayResult")
         return data.get("obj", data.get("msg"))
 
 
