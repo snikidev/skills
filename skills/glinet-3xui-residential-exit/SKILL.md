@@ -43,8 +43,10 @@ GL-MT5000 (Brume 3, alongside stock GL.iNet Firmware 4.9)
   └── Routes remaining traffic out "direct" ──▶ Home Residential ISP IP
 ```
 
-Companion to [vless-vpn-3xui-skill](../vless-vpn-3xui-skill/) (VPS setup) and
-[vless-vpn-3xui-ops](../vless-vpn-3xui-ops/) (day-2 panel ops).
+Companion to [vless-vpn-3xui-skill](../vless-vpn-3xui-skill/) (VPS setup),
+[vless-vpn-3xui-ops](../vless-vpn-3xui-ops/) (day-2 panel ops), and
+[openwrt-vless-travel-router](../openwrt-vless-travel-router/) (OpenWrt travel
+router client with kill switch & optional geo-DNS blocking).
 
 ---
 

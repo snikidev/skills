@@ -214,4 +214,6 @@ The user may already have a 3x-ui VM. Skip step 1 (and maybe step 2). Probe with
 
 ## After setup
 
-Use [vless-vpn-3xui-ops](../vless-vpn-3xui-ops/) for everything after day 1. It reuses `scripts/xui_api.py` and announces every action with a card: transport, endpoint, credential by name, read-only or write, rollback.
+- Use [vless-vpn-3xui-ops](../vless-vpn-3xui-ops/) for day-2 server ops (users, routing, backups, upgrades, rotation).
+- Use [glinet-3xui-residential-exit](../glinet-3xui-residential-exit/) to exit through your own home GL.iNet router instead of a paid proxy.
+- Use [openwrt-vless-travel-router](../openwrt-vless-travel-router/) to configure an OpenWrt travel router (e.g. a flashed Netis NX62) with `sing-box` TUN, a strict kill switch, IPv6 disabled, and optional geo-DNS blocking so connected laptops tunnel through this 3x-ui server without installing client VPN software.

@@ -24,8 +24,12 @@ You are operating a live VPN that real people use. The user stays in control.
 Every step is **announced, then done, then reported**. Nothing changes until
 the user says go.
 
-Companion to [vless-vpn-3xui-skill](../vless-vpn-3xui-skill/) (setup). Same
-API client (`scripts/xui_api.py` there, vendored copy in `scripts/_vendor/`).
+Companion to [vless-vpn-3xui-skill](../vless-vpn-3xui-skill/) (setup),
+[glinet-3xui-residential-exit](../glinet-3xui-residential-exit/) (home
+residential exit node), and
+[openwrt-vless-travel-router](../openwrt-vless-travel-router/) (OpenWrt travel
+router client with kill switch & DNS hardening). Same API client
+(`scripts/xui_api.py` there, vendored copy in `scripts/_vendor/`).
 
 ## The card protocol (mandatory)
 
