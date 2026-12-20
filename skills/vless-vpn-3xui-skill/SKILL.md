@@ -20,11 +20,13 @@ Configure the panel through its HTTP API, not by clicking the UI. This skill has
 The user's longer narrative guide (Docker, WARP, gotchas) is
 https://www.sniki.dev/posts/vless-vpn-gcp-setup/ — keep those Reality and client-compatibility lessons; this skill replaces WARP with an optional ISP proxy and uses the official systemd installer instead of Docker.
 
-## Do not buy the proxy
+## Optional residential / ISP egress (prefer your own home IP)
 
-You may create the VM, open firewall ports, SSH in, install 3x-ui, write the inbound, and add a SOCKS outbound. You must **not** purchase the proxy, enter payment details, or write credentials into git.
+Egress chaining is **optional** — if skipped, destination sites see the VM's public IP.
 
-If the user wants ISP egress, stop and run the **human step** in [references/human-proxy-step.md](references/human-proxy-step.md):
+If you want a residential/ISP IP instead of the cloud datacentre IP, **prefer self-hosting your own home residential exit** using a home router (e.g. a GL.iNet GL-MT5000 / Brume 3 behind home NAT/CGNAT) via the companion skill [glinet-3xui-residential-exit](../glinet-3xui-residential-exit/) (`--mode vless-egress` or `--mode both`). That avoids paying for a third-party proxy provider altogether.
+
+If you do not have a home router to use as an exit and instead want a commercial static ISP SOCKS5 proxy, you must **not** purchase the proxy, enter payment details, or write credentials into git — stop and run the **human step** in [references/human-proxy-step.md](references/human-proxy-step.md):
 
 - Buy a **static/dedicated ISP** proxy (e.g. IPRoyal ISP Proxies, UK London, typically a few dollars / 30 days).
 - Avoid rotating residential billed per GB (prices like ~$800 / 200 GB).
@@ -159,9 +161,10 @@ If a VLESS inbound on that port already exists, it is reused. Then `POST /panel/
 
 Before locking the donor, on the VM: `curl -I https://www.microsoft.com` (no 301/302) and `xray tls ping www.microsoft.com` (no post-quantum if clients cannot handshake). See [references/donor-sites.md](references/donor-sites.md).
 
-### 5. Optional: add the ISP SOCKS outbound
+### 5. Optional: residential / ISP egress
 
-Only after the user has pasted proxy details:
+- **Self-hosted home residential IP (recommended if you have a home router):** skip the paid SOCKS5 outbound below and follow [glinet-3xui-residential-exit](../glinet-3xui-residential-exit/) to route VLESS egress out through your own GL.iNet router via VLESS Simplified Reverse Proxy (`--mode vless-egress` or `--mode both`).
+- **Paid static ISP SOCKS5 proxy:** only after the user has pasted proxy details:
 
 ```bash
 export PROXY_HOST=... PROXY_PORT=12324 PROXY_USER=... PROXY_PASS=...

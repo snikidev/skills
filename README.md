@@ -13,6 +13,7 @@ reads the `SKILL.md` format.
 | [`netis-nx62-openwrt-safe-flash`](skills/netis-nx62-openwrt-safe-flash/) | Step-by-step, extra-safe OpenWrt install on a Netis NX62 / Netcore N60 Pro: triple-checked backups, stop after every step, typed confirmation for every flash write | 9 POSIX sh scripts, 5 references |
 | [`vless-vpn-3xui-skill`](skills/vless-vpn-3xui-skill/) | Personal VLESS Reality VPN on 3x-ui (Azure or GCP), configured through the panel API, with an optional static ISP SOCKS5 exit. Needs `az` or `gcloud` (preflight-checked) | 13 scripts (bash + Python), 3 references, Xray templates |
 | [`vless-vpn-3xui-ops`](skills/vless-vpn-3xui-ops/) | Day-2 ops for that server: status, users (caps, expiry, links/QR), routing + provider probe, backup/restore, pinned upgrades, Reality rotation, drift, and cloud snapshot/firewall/resize/IP rotation. Every action is a card (transport, endpoint, credential by name, RO/write, rollback); writes are dry runs until you say go | Python CLI (stdlib), 3 POSIX sh scripts, 6 references, mock-panel test suite |
+| [`glinet-3xui-residential-exit`](skills/glinet-3xui-residential-exit/) | Turn a GL.iNet GL-MT5000 (Brume 3) behind home NAT/CGNAT into a self-hosted residential exit for 3x-ui v3.11.0 via VLESS Simplified Reverse Proxy, replacing paid residential/ISP proxies (SOCKS5/HTTP inbounds and/or VLESS egress). Strict approval card protocol: dry-run + plan id on every write | Python CLI (stdlib), 3 POSIX sh / BusyBox ash scripts, 3 references, mock-panel test suite |
 
 ## Layout
 
