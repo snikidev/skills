@@ -7,8 +7,8 @@ Uses Xray's VLESS Simplified Reverse Proxy:
   - Depending on --mode:
       proxy           Create/reuse authenticated SOCKS5 and/or HTTP panel
                       inbounds and route their inboundTags to <bridge_tag>.
-      replace-iproyal Route existing non-API/non-private VLESS traffic to
-                      <bridge_tag> instead of a paid `iproyal` SOCKS outbound.
+      vless-egress    Route existing non-API/non-private VLESS traffic to
+                      <bridge_tag> instead of a paid third-party SOCKS outbound.
       both            Do both.
 
 Strict safety guarantees:
@@ -440,7 +440,7 @@ def cmd_configure(args: argparse.Namespace, env_path: Path) -> int:
                 proxy_inbound_tags.append(f"inbound-{http_port}")
 
     vless_inbound_tags: list[str] = []
-    if args.mode in {"replace-iproyal", "both"}:
+    if args.mode in {"vless-egress", "both"}:
         for ib in inbounds:
             if ib.get("protocol") == "vless" and ib.get("enable", True):
                 tag = str(ib.get("tag") or f"inbound-{ib.get('port')}")
@@ -448,7 +448,7 @@ def cmd_configure(args: argparse.Namespace, env_path: Path) -> int:
                     vless_inbound_tags.append(tag)
         if not vless_inbound_tags:
             raise XUIError(
-                "No enabled VLESS panel inbounds found to route in replace-iproyal mode."
+                "No enabled VLESS panel inbounds found to route in vless-egress mode."
             )
 
     # Compute deterministic plan id from current state + desired structural changes
@@ -688,9 +688,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_cfg = sub.add_parser("configure", help="Configure reverse bridge & routing (dry run by default).")
     p_cfg.add_argument(
         "--mode",
-        choices=["proxy", "replace-iproyal", "both"],
+        choices=["proxy", "vless-egress", "both"],
         default="proxy",
-        help="proxy: expose SOCKS/HTTP on VPS; replace-iproyal: route existing VLESS to home; both: both.",
+        help="proxy: expose SOCKS/HTTP on VPS; vless-egress: route existing VLESS to home; both: both.",
     )
     p_cfg.add_argument("--bridge-port", type=int, default=None)
     p_cfg.add_argument("--bridge-tag", default=None)

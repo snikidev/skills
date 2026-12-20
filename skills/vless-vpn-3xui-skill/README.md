@@ -60,6 +60,12 @@ After setup, manage the server with
 upgrades, key rotation, drift, and cloud snapshot/firewall/resize/IP rotation.
 Every action is shown as a card and needs your go.
 
+Want a residential IP **without** paying for a third-party static ISP proxy?
+Use the companion skill
+[glinet-3xui-residential-exit](../glinet-3xui-residential-exit/) to route your
+3x-ui egress through your own home GL.iNet router (e.g. GL-MT5000 Brume 3) over
+a VLESS reverse tunnel.
+
 ## Install the skill
 
 This skill lives in the [snikidev/skills](https://github.com/snikidev/skills)

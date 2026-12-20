@@ -3,7 +3,7 @@
 Turn a **GL.iNet GL-MT5000 (Brume 3)** (or another ARM64 OpenWrt/GL.iNet
 router) behind home NAT/CGNAT into a private residential exit node for a
 **3x-ui** VPS using **Xray VLESS Simplified Reverse Proxy** — replacing paid
-IPRoyal / static ISP proxies.
+residential / static ISP proxies with your own home IP.
 
 ## What It Ships
 

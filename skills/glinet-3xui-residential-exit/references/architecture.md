@@ -25,17 +25,17 @@ syntax):
    `192.168.8.1`, and everything else exits via `"direct"` (`freedom` with
    `domainStrategy: "UseIP"` so DNS resolves locally via your home ISP).
 
-## Replacing `iproyal` from `vless-vpn-3xui-skill`
+## Replacing a Paid ISP Proxy in `vless-vpn-3xui-skill`
 
-`vless-vpn-3xui-skill` routes VLESS-Reality-443 clients out through a paid
-static ISP SOCKS5 outbound tagged `iproyal`. Running:
+`vless-vpn-3xui-skill` optionally routes VLESS-Reality-443 clients out through
+a paid static ISP SOCKS5 outbound. Running:
 
 ```sh
-python3 scripts/vps-configure-reverse.py configure --mode replace-iproyal
+python3 scripts/vps-configure-reverse.py configure --mode vless-egress
 ```
 
-routes your enabled VLESS panel inbound(s) to `"home-exit"` instead of
-`iproyal` (while preserving 3x-ui's `api -> api`, `geoip:private`, and
+routes your enabled VLESS panel inbound(s) to `"home-exit"` instead of a paid
+third-party proxy (while preserving 3x-ui's `api -> api`, `geoip:private`, and
 `bittorrent -> blocked` rules). Use `--mode both` if you also want direct
 `host:port:user:pass` SOCKS5/HTTP endpoints on the VPS.
 

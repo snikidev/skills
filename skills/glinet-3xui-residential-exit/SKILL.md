@@ -4,12 +4,12 @@ description: >-
   Turn a GL.iNet GL-MT5000 (Brume 3) or other ARM64 OpenWrt/GL.iNet router
   behind home NAT/CGNAT into a self-hosted residential exit node for a 3x-ui
   v3.11.0 (Xray-core v25.3.6+) VPS using VLESS Simplified Reverse Proxy.
-  Replaces paid IPRoyal/ISP proxies by either routing existing VLESS-Reality
+  Replaces paid residential or ISP proxies by either routing existing VLESS-Reality
   clients out through the home router or exposing authenticated SOCKS5/HTTP
   proxy endpoints on the VPS. Strict approval mode: every action prints a card,
   reads require approval before touching live hosts, and every write is a dry
   run with a plan id until the user explicitly approves execution. Use when
-  replacing IPRoyal with a home GL.iNet router + 3x-ui VPS. Not for initial
+  using a home GL.iNet router + 3x-ui VPS as a residential exit. Not for initial
   3x-ui VPS provisioning (use vless-vpn-3xui-skill) or general day-2 user ops
   (use vless-vpn-3xui-ops).
 license: MIT
@@ -20,7 +20,7 @@ metadata:
   xray_min: v25.3.6
 ---
 
-# GL.iNet GL-MT5000 + 3x-ui Residential Exit (IPRoyal Replacement)
+# GL.iNet GL-MT5000 + 3x-ui Residential Exit
 
 Route remote traffic through your own home residential ISP using a **GL.iNet
 GL-MT5000 (Brume 3)** behind home NAT/CGNAT and an existing **3x-ui** VPS —
@@ -149,17 +149,17 @@ Ensure the SSH panel tunnel is open (e.g., `ssh -N -L 2053:127.0.0.1:<panel-port
 python3 scripts/vps-configure-reverse.py status
 ```
 
-Shows current inbounds, whether `vless-bridge-in` or `iproyal` is present, and
+Shows current inbounds, whether `vless-bridge-in` is present, and
 Xray status.
 
 ### Step 3 — Configure 3x-ui Reverse Portal & Proxy/Routing (WRITE)
 
 Choose the exit mode with the user:
 - `--mode proxy` — expose authenticated SOCKS5 (`1080`) and/or HTTP (`8080`)
-  inbounds on the VPS routed out through `home-exit` (drop-in IPRoyal
-  replacement).
-- `--mode replace-iproyal` — route existing VLESS clients out through
-  `home-exit` instead of a paid `iproyal` SOCKS5 outbound.
+  inbounds on the VPS routed out through `home-exit` (self-hosted residential
+  SOCKS5/HTTP proxy).
+- `--mode vless-egress` — route existing VLESS clients out through
+  `home-exit` instead of a paid third-party SOCKS5 outbound.
 - `--mode both` — do both.
 
 Run the **dry run** first:
