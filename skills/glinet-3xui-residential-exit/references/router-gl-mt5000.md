@@ -42,3 +42,30 @@ When upgrading GL.iNet firmware:
 arriving on `inboundTag: ["from-vps"]`. This ensures remote proxy users cannot
 reach the GL-MT5000 admin panel (`192.168.8.1`), your upstream home router
 (`192.168.68.1`), or any home LAN device.
+
+## Wired LAN Requirement & Remote Management While Away
+
+- **Wired LAN during setup:** GL.iNet blocks SSH on its WAN interface by
+  default. Your workstation must be connected to one of the GL-MT5000’s
+  **wired LAN ports (`192.168.8.1`)** (with any local workstation VPN paused)
+  whenever installing or editing `/etc/xray-bridge/config.json` — **unless**
+  you enable Tailscale below. Once configured, unplug your workstation and
+  leave the GL-MT5000 running headless 24/7.
+- **Remote SSH via Tailscale (recommended before traveling):** Enable
+  **Applications → Tailscale** in the GL.iNet Web UI (free Personal plan, no
+  GB cap), and click **Disable key expiry** for the GL-MT5000 in
+  `login.tailscale.com/admin/machines`. You can then SSH from anywhere via
+  `ssh -i ~/.ssh/id_glmt5000 root@<100.x.y.z>` if you ever need to point the
+  bridge at a new VPS while away.
+- **Zero-touch VPS swaps via DNS:** Optionally point a low-TTL, DNS-only `A`
+  record (e.g. `res-bridge.example.com`) at your VPS IP and use that hostname
+  in `outbounds[].settings.address`. Swapping VPSes while away then only
+  requires reusing the saved bridge UUID/Reality keys and updating the DNS `A`
+  record.
+
+## Serving Multiple 3x-ui VPSes From One GL-MT5000
+
+A single GL-MT5000 can maintain multiple simultaneous reverse tunnels (e.g.,
+`from-vps` and `from-vps-res`) by adding additional `vless` outbounds in
+`/etc/xray-bridge/config.json` and including every reverse tag in **both** the
+RFC1918 `blackhole` rule and the `direct` exit rule.

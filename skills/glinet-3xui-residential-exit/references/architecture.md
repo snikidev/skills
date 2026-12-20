@@ -48,16 +48,18 @@ third-party proxy (while preserving 3x-ui's `api -> api`, `geoip:private`, and
 ## Verification Status
 
 - **Live-tested end-to-end (`--mode vless-egress`):** Verified on a real
-  **GL.iNet GL-MT5000 (Brume 3, Firmware 4.9.2, Xray 26.2.6 ARM64)** dialing a
-  **3x-ui v2.9.4 (Xray 26.4.25)** Docker instance on Azure (`vless-bridge-in`
-  on port `8444`, `home-exit` reverse outbound). Confirmed `ESTABLISHED` bridge
-  socket on the router, `tcp:v1.rvs.cool:0` / `udp:reverse:0` registration in
-  3x-ui logs, custom `xraySetting.inbounds` preservation across Xray restarts,
-  and home residential IP egress from a remote VLESS client.
+  **GL.iNet GL-MT5000 (Brume 3, Firmware 4.9.2, Xray 26.2.6 ARM64)** running
+  dual simultaneous reverse bridges to **both**:
+  - **3x-ui `v2.9.4` (Xray `26.4.25`)** Docker on Azure, and
+  - **3x-ui `v3.12.0` (Xray `26.11.9`)** Docker Compose v2 on Azure.
+  Confirmed `ESTABLISHED` bridge sockets on the router, `tcp:v1.rvs.cool:0` /
+  `udp:reverse:0` registration in 3x-ui logs, custom `xraySetting.inbounds`
+  preservation across Xray restarts, and home residential IP egress from remote
+  VLESS clients.
 - **Mock-tested only:** `--mode proxy` (SOCKS5/HTTP inbounds), `--mode both`,
-  `rollback`, and `3x-ui v3.11.0` Bearer token auth are verified via
-  `scripts/test_vps_configure.py` against a local mock panel, not yet on a
-  live `v3.11.0` server.
-- **Recommended panel version for new VPS builds:** **3x-ui v3.x (`v3.11.0+`,
-  systemd)** via `vless-vpn-3xui-skill` — gives scoped API Bearer tokens,
-  Xray v26.x out of the box, and avoids Docker port-mapping friction.
+  `rollback`, and `3x-ui v3.x` Bearer token auth are verified via
+  `scripts/test_vps_configure.py` against a local mock panel.
+- **Recommended panel version for new VPS builds:** **3x-ui v3.x (`v3.11.0+` /
+  `v3.12.0`)** — gives scoped API Bearer tokens, Xray v26.x out of the box,
+  and modern Docker Compose v2 or systemd support without legacy
+  `docker-compose 1.29.2` bugs.
