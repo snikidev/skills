@@ -182,6 +182,22 @@ Verifies:
 
 ---
 
+## How to Test From a Connected Client (What You Should See)
+
+Run these checks from a laptop plugged into the travel router via **Ethernet
+(Wi-Fi OFF)**:
+
+| Check | How to test | PASS (what you should see) | Red flag / Tell (something is wrong) |
+|---|---|---|---|
+| **Exit IP & ASN** | Open `https://ipinfo.io/json` | Your **home residential IP & home ISP** (if paired with `glinet-3xui-residential-exit`) or your **3x-ui VPS IP** | Shows your local hotel/travel ISP IP or country → traffic is bypassing `tun0` |
+| **IPv6 leak** | Open `https://test-ipv6.com` | **0/10 — No IPv6 address detected** | Any IPv6 address appears → local ISP IPv6 is leaking outside the IPv4 tunnel |
+| **DNS leak** | Open `https://browserleaks.com/dns` | Only Cloudflare (`1.1.1.1`) / your `TUNNEL_DOH_SERVER` near the exit IP | Any DNS resolver from your local travel ISP or country appears |
+| **WebRTC leak** | Open `https://browserleaks.com/webrtc` | Only `192.168.1.x` and/or your **exit IP** | Your real travel WAN IP appears under Public IP |
+| **Kill switch** | Stop `sing-box` briefly (`ssh root@192.168.1.1 '/etc/init.d/sing-box stop'`), reload `https://ipinfo.io`, then restart (`start`) | Page **fails to load / times out** while stopped, then returns with exit IP after restart | Page loads with your real local travel IP → `lan → wan` forwarding is still enabled |
+| **Geo-DNS block** *(if enabled)* | Run `nslookup gs-loc.apple.com` on the laptop | `NXDOMAIN` / `can't find` / `0.0.0.0` | Returns an Apple IP (`17.x.x.x`) → client or browser DoH is bypassing router DNS |
+
+---
+
 ## Client Hygiene Reminder (Beyond the Router)
 
 The router’s DNS layer is **defense-in-depth**, not a substitute for turning
