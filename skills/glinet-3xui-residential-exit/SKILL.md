@@ -43,8 +43,10 @@ GL-MT5000 (Brume 3, alongside stock GL.iNet Firmware 4.9)
   └── Routes remaining traffic out "direct" ──▶ Home Residential ISP IP
 ```
 
-Companion to [vless-vpn-3xui-skill](../vless-vpn-3xui-skill/) (VPS setup) and
-[vless-vpn-3xui-ops](../vless-vpn-3xui-ops/) (day-2 panel ops).
+Companion to [vless-vpn-3xui-skill](../vless-vpn-3xui-skill/) (VPS setup),
+[vless-vpn-3xui-ops](../vless-vpn-3xui-ops/) (day-2 panel ops), and
+[openwrt-vless-travel-router](../openwrt-vless-travel-router/) (OpenWrt travel
+router client with kill switch & optional geo-DNS blocking).
 
 ---
 
@@ -228,6 +230,20 @@ Verifies:
    router's home residential IP.
 3. Reaching `http://192.168.8.1/` through the proxy is **blocked** by the
    router's RFC1918 rule.
+
+---
+
+## How to Test It’s Working (What You Should See vs. Red Flags)
+
+After `verify-exit.sh` passes, confirm from a remote client (laptop, phone on
+cellular, or travel router):
+
+| Check | How to test | PASS (what you should see) | Red flag / Tell (something is wrong) |
+|---|---|---|---|
+| **Residential IP & ASN** | `curl -x socks5h://USER:PASS@VPS_IP:1080 https://ipinfo.io/json` (or open `https://ipinfo.io/json` via VLESS client) | `ip` matches your **home WAN IP** (from Step 1) and `org` is your **home residential ISP** | `ip` is the VPS IP (cloud ASN) → traffic isn't entering `home-exit`; timeout → `xray-bridge` isn't connected (`logread -e xray` on router) |
+| **LAN isolation** | `curl -x socks5h://USER:PASS@VPS_IP:1080 http://192.168.8.1/` | Connection fails / blocked immediately | Returns GL.iNet admin HTML → RFC1918 `blackhole` rule on the router is missing or misordered |
+| **Remote DNS (no leak)** | Open `https://browserleaks.com/dns` via the proxy or VLESS client | DNS resolvers match your **home ISP** (or configured tunnel DoH), never your remote travel ISP | Your remote travel ISP's DNS appears → client used `socks5://` (local DNS) instead of `socks5h://` (remote DNS) |
+| **Reboot resilience** *(optional)* | Reboot the GL-MT5000, wait ~60s, re-run the `ipinfo.io` check | Home residential IP returns automatically with no manual SSH | Stays down after reboot → `/etc/init.d/xray-bridge enable` was not run |
 
 ---
 
