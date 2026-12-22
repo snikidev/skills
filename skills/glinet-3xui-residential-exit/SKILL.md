@@ -108,7 +108,7 @@ Remaining after this:
 | Need | For | Notes |
 |---|---|---|
 | `python3` ≥ 3.9 (stdlib only) | `scripts/vps-configure-reverse.py` | No pip installs |
-| `ssh` with key (`BatchMode=yes`) | router + VPS tunnel & verify | GL.iNet uses `/etc/dropbear/authorized_keys` |
+| `ssh` with key (`BatchMode=yes`) | router + VPS tunnel & verify | GL.iNet uses `/etc/dropbear/authorized_keys`; **stay connected to a wired LAN port (`192.168.8.1`)** during setup unless **Tailscale** is enabled on the router |
 | `curl` | `scripts/verify-exit.sh` | Credentials passed via `curl -K -` stdin |
 | **3x-ui v3.0.2+** (recommended: **v3.11.0** systemd) | Scoped API tokens + Xray ≥ v25.3.6 | `v2.9.4` Docker also works via session login + `/panel/xray/` fallback if Xray ≥ v25.3.6, but new VPS builds should use **3x-ui v3+** |
 | GL.iNet **GL-MT5000 (Brume 3)** | ARM64 (`aarch64`) OpenWrt router | Runs alongside stock Firmware 4.9 |
